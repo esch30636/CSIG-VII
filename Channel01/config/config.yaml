@@ -1,0 +1,44 @@
+# CSIG-6 赛道一：Diffusion图像增强配置
+
+# 模型配置
+model:
+  name: "diffbir"                    # 模型名称
+  version: "v2"                      # 模型版本
+  device: "cuda"                     # 推理设备 (cuda / cpu)
+  precision: "fp16"                  # 推理精度 (fp32 / fp16)
+
+  # DiffBIR v2 模型参数
+  diffbir:
+    # Stage 1: 退化去除 (SwinIR-based)
+    stage1:
+      task: "real_sr"                # 任务类型
+      model_path: "weights/stage1/general_swinir_v1.pth"
+
+    # Stage 2: 扩散模型增强 (SD 2.1-based)
+    stage2:
+      sd_version: "stabilityai/stable-diffusion-2-1-base"
+      controlnet_path: "weights/stage2/controlnet.pth"
+      guidance_scale: 1.0            # CFG scale（1.0=无条件）
+      num_inference_steps: 50        # 扩散步数
+      strength: 0.3                  # 增强强度 (0~1, 越大越强)
+      tiled: true                    # 是否使用分块VAE
+
+# 分块处理配置（用于4K大图）
+tiling:
+  tile_size: 512                     # 分块大小
+  tile_overlap: 64                   # 重叠像素
+  batch_size: 1                      # 批次大小（显存不足时保持1）
+  scale: 1                           # 缩放系数（赛题要求分辨率不变，保持1）
+
+# 推理配置
+inference:
+  seed: 42                           # 随机种子（-1为随机）
+  save_format: "jpg"                 # 输出格式（jpg / png）
+  jpg_quality: 95                    # JPEG质量 (1-100)
+  num_workers: 4                     # 数据加载线程数
+
+# 路径配置（运行时通过命令行参数覆盖）
+paths:
+  input_dir: "data/test"
+  output_dir: "output_dir"
+  weights_dir: "weights"
