@@ -1,0 +1,38 @@
+# ============================================================================
+# CSIG-6 Track 2: Efficient Diffusion Image Enhancement
+# Model & Inference Configuration
+# ============================================================================
+
+model:
+  name: "LightDiffEnhance"
+  # ---- UNet Architecture ----
+  # Pixel-space conditional diffusion: degraded image concatenated with noisy input
+  in_channels: 6          # 3 (degraded condition) + 3 (noisy image)
+  out_channels: 3         # noise / clean image prediction
+  model_channels: 64      # base channel count (compact: 64 vs standard 320)
+  channel_mult: [1, 2, 4, 4]  # multipliers at each resolution level
+  num_res_blocks: 2       # residual blocks per level
+  attention_resolutions: [16]  # spatial sizes where self-attention is applied
+  dropout: 0.0
+  # ---- Noise Schedule ----
+  num_train_timesteps: 1000
+  beta_start: 0.0001
+  beta_end: 0.02
+  beta_schedule: "linear"
+
+inference:
+  # ---- Sampling ----
+  num_inference_steps: 4     # DDIM steps (fewer = faster, more = better quality)
+  eta: 0.0                   # DDIM eta: 0 = deterministic, 1 = stochastic
+  # ---- Tiling (for 4K images) ----
+  tile_size: 512             # processing tile size
+  tile_overlap: 64           # overlap between adjacent tiles (for blending)
+  # ---- Batch ----
+  batch_size: 1
+  device: "cuda"
+
+export:
+  # ---- TorchScript Export ----
+  input_shape: [1, 6, 512, 512]    # [batch, channels, height, width]
+  timestep_sample: 0               # dummy timestep for tracing
+  optimize_for_inference: true     # apply torch.jit.optimize_for_inference
