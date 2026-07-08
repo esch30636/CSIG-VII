@@ -262,6 +262,8 @@ def run_batch(python: str, s: dict, in_dir: str, out_dir: str, device: str,
 
         env = dict(os.environ)
         env.setdefault("HF_ENDPOINT", "https://hf-mirror.com")  # 兜底：万一走 hf_hub API
+        # [显存优化] 让 PyTorch 用可扩展显存段，减少碎片导致的“明明够却分配失败”。
+        env.setdefault("PYTORCH_CUDA_ALLOC_CONF", "expandable_segments:True")
         ret = subprocess.run(cmd, cwd=diffbir_root, env=env)
         if ret.returncode != 0:
             logger.error(f"DiffBIR 推理失败，退出码 {ret.returncode}")

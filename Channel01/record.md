@@ -93,8 +93,25 @@ data/
 3. **全测试集**：`python run.py --input_dir data/test --output_dir output_dir`。
 4. **打包**：`zip -r my_work.zip output_dir/`。
 
+## 阶段 7：显存优化（压到 5GB 以下，8G 桌面可跑）
+
+首次单图冒烟测试在**加载阶段 OOM**：`cldm.eval().to(device)` 把整套模型以 fp32 搬上 GPU（峰值 >5.5GB），随后才转 bf16。桌面 GUI 占 ~2.5GB，8G 装不下。
+
+**三处改动**（`third_party/DiffBIR` 为 git 克隆、不入库，直接改源）：
+
+1. **`diffbir/inference/loop.py::load_cldm`（主因）**：把 `cast_dtype(bf16)` 提到 `.to(device)` **之前**——先在 CPU 完成 dtype 转换再整体搬 GPU，加载峰值直接减半。数值与原实现一致（unet/controlnet 走 bf16，GroupNorm32 仍 fp32）。
+2. **同处，CLIP 转 bf16**：CLIP 文本编码器原保持 fp32（~1.3GB），而推理时它始终在 `torch.autocast(bf16)` 下前向，权重转 bf16 对结果基本无影响，再省 ~0.7GB。用 `.to(dtype)`（只转浮点）而非 `.type()`。
+3. **`run.py` 子进程 env**：注入 `PYTORCH_CUDA_ALLOC_CONF=expandable_segments:True` 抗碎片。
+
+**实测结果**（case1，20 步，`--cldm_tile_size 384`，桌面未关）：
+- 显存峰值 **4492 MiB ≈ 4.4GB**（原 >5.5GB OOM）→ ✅ 稳在 5GB 以下。
+- 输出 `output_smoke/case1.jpg`，输入 4096×3072 → 输出 4096×3072，分辨率不变。
+- 全链路通过：Stage1 → 采样 → Tiled VAE 解码 → PNG→JPG。
+
+> 辅助脚本 `scripts/run_headless.sh`（停桌面跑）仍保留作为极端兜底，但当前已无需停桌面。
+
 ## 关键约束备忘
 
-- 显存仅 8G，4K 推理需靠分块，跑前尽量关闭其他占显存程序。
+- 显存仅 8G，4K 推理需靠分块；经阶段 7 优化后峰值 ~4.4GB，桌面开着也能跑，无需停 GUI。
 - HF 直连被墙：权重走 hf-mirror + curl 续传；已预置，无需再下。
 - 输出必须 `caseN.jpg`、分辨率与输入一致（run.py 已内置断言）。
