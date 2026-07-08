@@ -1,4 +1,7 @@
 """
+[已废弃 DEPRECATED] 本模块已被官方 DiffBIR 的原生分块取代（diffbir/utils/tilevae
++ common.gaussian_weights），不再使用。新流程见 run.py。
+
 分块处理器：针对4K分辨率图像的重叠分块推理与无缝拼接。
 
 核心思想：

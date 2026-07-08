@@ -1,0 +1,16 @@
+# 大文件 / 外部依赖 / 运行产物，均不入库
+third_party/
+weights/
+data/
+output/
+output_*/
+output_dir/
+*.zip
+
+# Python
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+
+# 评估产物
+*.csv

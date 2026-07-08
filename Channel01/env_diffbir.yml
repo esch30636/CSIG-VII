@@ -1,0 +1,26 @@
+# CSIG-6 赛道一：DiffBIR v2.1 推理环境
+#
+# 说明：本环境用于运行官方 DiffBIR（third_party/DiffBIR）。它与旧的
+# diffusers 骨架环境（env.yml，已废弃）不同——DiffBIR 不依赖 diffusers。
+#
+# 创建（须在 Channel01/ 目录下，且已 clone DiffBIR 到 third_party/DiffBIR）：
+#     conda env create -f env_diffbir.yml
+#     conda activate diffbir
+#
+# 依赖以 DiffBIR 官方 requirements.txt 为准（torch 2.2.2+cu118 等），
+# 这里通过 -r 引用，避免与上游 pin 脱节；额外补 huggingface_hub 供下载脚本使用。
+# evaluate.py 也可在本环境运行（含 torch / lpips / opencv）。
+#
+# 注：requirements 默认拉 cu118 wheel，通常兼容 CUDA 12.1 驱动。若显卡驱动不兼容，
+# 手动改装对应 cu121 版本的 torch/torchvision/xformers。
+
+name: diffbir
+channels:
+  - conda-forge
+  - defaults
+dependencies:
+  - python=3.10
+  - pip
+  - pip:
+      - -r third_party/DiffBIR/requirements.txt
+      - huggingface_hub==0.21.4

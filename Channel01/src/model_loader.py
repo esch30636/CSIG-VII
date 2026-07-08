@@ -1,4 +1,9 @@
 """
+[已废弃 DEPRECATED] 本模块（diffusers 骨架）已被官方 DiffBIR 集成取代，不再使用。
+新流程见 run.py（subprocess 调用 third_party/DiffBIR/inference.py）。
+保留仅为记录早期方案。原因：diffusers 的 ControlNetModel/img2img 无法加载
+原版 LDM 格式的真实 DiffBIR 权重（.pth/.ckpt）。
+
 模型加载模块：加载/下载 DiffBIR 预训练权重，构建扩散增强流水线。
 
 模型架构：

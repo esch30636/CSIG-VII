@@ -1,4 +1,7 @@
 """
+[已废弃 DEPRECATED] 供旧 diffusers 骨架（src/pipeline.py 等）使用，已不在主流程中。
+主流程见 run.py。evaluate.py 不依赖本模块。
+
 工具函数模块：图像IO、色彩校正、边界处理等通用工具。
 """
 
