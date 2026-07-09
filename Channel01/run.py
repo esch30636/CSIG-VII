@@ -289,7 +289,6 @@ def main():
         sys.exit(1)
 
     if args.input:
-        # 单张：包一层临时输入目录
         tmp_in = tempfile.mkdtemp(prefix="diffbir_in_")
         try:
             base = os.path.basename(args.input)
@@ -298,7 +297,6 @@ def main():
             out_path = args.output or os.path.join(args.output_dir, f"{stem}.jpg")
             out_dir = os.path.dirname(out_path) or "."
             run_batch(args.python, s, tmp_in, out_dir, args.device, args.diffbir_root, args.dry_run)
-            # 若指定了具体 --output 且与 {stem}.jpg 不同名，重命名
             produced = os.path.join(out_dir, f"{stem}.jpg")
             if os.path.abspath(produced) != os.path.abspath(out_path) and os.path.exists(produced):
                 os.replace(produced, out_path)
@@ -310,10 +308,10 @@ def main():
         run_batch(args.python, s, args.input_dir, args.output_dir, args.device,
                   args.diffbir_root, args.dry_run)
     else:
-        logger.error("请指定 --input 或 --input_dir")
+        logger.error(" --input 或 --input_dir 不清楚")
         sys.exit(1)
 
-    logger.info("All done!")
+    logger.info("完成")
 
 
 if __name__ == "__main__":
