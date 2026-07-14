@@ -12,5 +12,3 @@ __pycache__/
 *.pyc
 .ipynb_checkpoints/
 
-# 评估产物
-*.csv
